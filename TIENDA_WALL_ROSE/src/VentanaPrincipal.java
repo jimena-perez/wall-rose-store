@@ -4,8 +4,6 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.SystemColor;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -22,21 +20,22 @@ public class VentanaPrincipal extends JFrame {
     private static final long serialVersionUID = 1L;
     private JPanel contentPane;
     private JTable table;
+    private Controladora control;
 
     public static void main(String[] args) {
-        EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                try {
-                    VentanaPrincipal frame = new VentanaPrincipal();
-                    frame.setVisible(true);
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+        EventQueue.invokeLater(() -> {
+            try {
+                VentanaPrincipal frame = new VentanaPrincipal();
+                frame.setVisible(true);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         });
     }
 
     public VentanaPrincipal() {
+        control = Controladora.getInstancia();
+
         setTitle("TIENDA WALL ROSE");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setBounds(100, 100, 1100, 700);
@@ -59,53 +58,95 @@ public class VentanaPrincipal extends JFrame {
         lblTitulo.setFont(new Font("Segoe UI", Font.BOLD, 22));
         panelLateral.add(lblTitulo);
 
-        JButton btnClientes = new JButton("Clientes");
-        btnClientes.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnClientes.setForeground(Color.WHITE);
-        btnClientes.setBackground(new Color(236, 64, 122));
+        JButton btnClientes = crearBotonMenu("Clientes");
         panelLateral.add(btnClientes);
 
-        JButton btnProductos = new JButton("Productos");
-        btnProductos.setForeground(Color.WHITE);
-        btnProductos.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnProductos.setBackground(new Color(236, 64, 122));
+        JButton btnProductos = crearBotonMenu("Productos");
         panelLateral.add(btnProductos);
 
-        JButton btnNuevaOrden = new JButton("Nueva Orden");
-        btnNuevaOrden.setForeground(Color.WHITE);
-        btnNuevaOrden.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnNuevaOrden.setBackground(new Color(236, 64, 122));
+        JButton btnNuevaOrden = crearBotonMenu("Nueva Orden");
         panelLateral.add(btnNuevaOrden);
 
-        JButton btnOrdenes = new JButton("Órdenes");
-        btnOrdenes.setForeground(Color.WHITE);
-        btnOrdenes.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnOrdenes.setBackground(new Color(236, 64, 122));
+        JButton btnOrdenes = crearBotonMenu("Órdenes");
         panelLateral.add(btnOrdenes);
 
-        JButton btnGuardarDatos = new JButton("Guardar Datos");
-        btnGuardarDatos.setForeground(Color.WHITE);
-        btnGuardarDatos.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnGuardarDatos.setBackground(new Color(236, 64, 122));
+        JButton btnGuardarDatos = crearBotonMenu("Guardar Datos");
         panelLateral.add(btnGuardarDatos);
 
         JPanel panel = new JPanel();
         panel.setBackground(SystemColor.info);
-        contentPane.add(panel, BorderLayout.CENTER);
         panel.setLayout(new BorderLayout(0, 0));
+        contentPane.add(panel, BorderLayout.CENTER);
 
         JScrollPane scrollPane = new JScrollPane();
         panel.add(scrollPane, BorderLayout.CENTER);
 
         table = new JTable();
         table.setRowHeight(28);
-        table.setModel(new DefaultTableModel(
-            new Object[][] {
-            },
-            new String[] {
-                "ID", "Nombre", "Dato Extra"
-            }
-        ));
         scrollPane.setViewportView(table);
+
+        btnClientes.addActionListener(e -> mostrarClientes());
+        btnProductos.addActionListener(e -> mostrarProductos());
+        btnOrdenes.addActionListener(e -> mostrarOrdenes());
+
+        mostrarClientes();
+    }
+
+    private JButton crearBotonMenu(String texto) {
+        JButton boton = new JButton(texto);
+        boton.setForeground(Color.WHITE);
+        boton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        boton.setBackground(new Color(236, 64, 122));
+        boton.setFocusPainted(false);
+        return boton;
+    }
+
+    private void mostrarClientes() {
+        DefaultTableModel modelo = new DefaultTableModel(
+            new String[] {"ID", "Nombre", "Email"}, 0
+        );
+
+        for (Cliente cliente : control.getClientes()) {
+            modelo.addRow(new Object[] {
+                cliente.getId(),
+                cliente.getNombre(),
+                cliente.getEmail()
+            });
+        }
+
+        table.setModel(modelo);
+    }
+
+    private void mostrarProductos() {
+        DefaultTableModel modelo = new DefaultTableModel(
+            new String[] {"Código", "Nombre", "Precio", "Existencias"}, 0
+        );
+
+        for (Producto producto : control.getProductos()) {
+            modelo.addRow(new Object[] {
+                producto.getCodigo(),
+                producto.getNombre(),
+                producto.getPrecio(),
+                producto.getExistencias()
+            });
+        }
+
+        table.setModel(modelo);
+    }
+
+    private void mostrarOrdenes() {
+        DefaultTableModel modelo = new DefaultTableModel(
+            new String[] {"ID Orden", "Cliente", "Total"}, 0
+        );
+
+        for (OrdenCompra orden : control.getOrdenes()) {
+            modelo.addRow(new Object[] {
+                orden.getId(),
+                orden.getCliente().getNombre(),
+                orden.getTotal()
+            });
+        }
+
+        table.setModel(modelo);
     }
 }
