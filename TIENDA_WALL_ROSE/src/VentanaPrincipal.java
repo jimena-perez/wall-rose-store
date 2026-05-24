@@ -89,6 +89,13 @@ public class VentanaPrincipal extends JFrame {
         btnProductos.addActionListener(e -> mostrarProductos());
         btnOrdenes.addActionListener(e -> mostrarOrdenes());
 
+        // NUEVO BOTÓN AGREGADO
+        btnNuevaOrden.addActionListener(e -> {
+            DialogNuevaOrden dialog = new DialogNuevaOrden();
+            dialog.setVisible(true);
+            mostrarOrdenes();
+        });
+
         mostrarClientes();
     }
 
