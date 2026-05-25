@@ -35,6 +35,50 @@ public class Controladora {
         productos.add(new Producto("P03", "taza", 2000, 10));
     }
 
+    public void guardarDatos() {
+        guardarClientes();
+        guardarProductos();
+        guardarOrdenes();
+    }
+
+    private void guardarClientes() {
+        String contenido = "";
+
+        for (Cliente cliente : clientes) {
+            contenido += cliente.getId() + ";"
+                    + cliente.getNombre() + ";"
+                    + cliente.getEmail() + "\n";
+        }
+
+        ArchivoDatos.guardarTexto("clientes.txt", contenido);
+    }
+
+    private void guardarProductos() {
+        String contenido = "";
+
+        for (Producto producto : productos) {
+            contenido += producto.getCodigo() + ";"
+                    + producto.getNombre() + ";"
+                    + producto.getPrecio() + ";"
+                    + producto.getExistencias() + "\n";
+        }
+
+        ArchivoDatos.guardarTexto("productos.txt", contenido);
+    }
+
+    private void guardarOrdenes() {
+        String contenido = "";
+
+        for (OrdenCompra orden : ordenes) {
+            contenido += orden.getId() + ";"
+                    + orden.getCliente().getId() + ";"
+                    + orden.getCliente().getNombre() + ";"
+                    + orden.getTotal() + "\n";
+        }
+
+        ArchivoDatos.guardarTexto("ordenes.txt", contenido);
+    }
+
     public boolean agregarCliente(String id, String nombre, String email) {
         if (buscarCliente(id) == null) {
             clientes.add(new Cliente(id, nombre, email));

@@ -9,6 +9,7 @@ import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -61,6 +62,9 @@ public class VentanaPrincipal extends JFrame {
         JButton btnClientes = crearBotonMenu("Clientes");
         panelLateral.add(btnClientes);
 
+        JButton btnAgregarCliente = crearBotonMenu("Agregar Cliente");
+        panelLateral.add(btnAgregarCliente);
+
         JButton btnProductos = crearBotonMenu("Productos");
         panelLateral.add(btnProductos);
 
@@ -89,7 +93,22 @@ public class VentanaPrincipal extends JFrame {
         btnProductos.addActionListener(e -> mostrarProductos());
         btnOrdenes.addActionListener(e -> mostrarOrdenes());
 
-        // NUEVO BOTÓN AGREGADO
+        btnAgregarCliente.addActionListener(e -> {
+            DialogAgregarCliente dialog = new DialogAgregarCliente();
+            dialog.setVisible(true);
+            mostrarClientes();
+        });
+
+        btnGuardarDatos.addActionListener(e -> {
+            control.guardarDatos();
+            JOptionPane.showMessageDialog(
+                this,
+                "Datos guardados correctamente.",
+                "Guardar datos",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        });
+
         btnNuevaOrden.addActionListener(e -> {
             DialogNuevaOrden dialog = new DialogNuevaOrden();
             dialog.setVisible(true);
