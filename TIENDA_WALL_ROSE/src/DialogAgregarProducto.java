@@ -84,24 +84,32 @@ public class DialogAgregarProducto extends JDialog {
 
     private void guardarProducto() {
         try {
-            String codigo = txtCodigo.getText();
-            String nombre = txtNombre.getText();
-            double precio = Double.parseDouble(txtPrecio.getText());
-            int existencias = Integer.parseInt(txtExistencias.getText());
+            String codigo = txtCodigo.getText().trim();
+            String nombre = txtNombre.getText().trim();
+            String precioTexto = txtPrecio.getText().trim();
+            String existenciasTexto = txtExistencias.getText().trim();
 
-            if (codigo.isEmpty() || nombre.isEmpty()) {
+            if (codigo.isEmpty() || nombre.isEmpty() || precioTexto.isEmpty() || existenciasTexto.isEmpty()) {
                 JOptionPane.showMessageDialog(this, "Complete todos los campos.");
+                return;
+            }
+
+            double precio = Double.parseDouble(precioTexto);
+            int existencias = Integer.parseInt(existenciasTexto);
+
+            if (precio <= 0) {
+                JOptionPane.showMessageDialog(this, "El precio debe ser mayor a 0.");
+                return;
+            }
+
+            if (existencias < 0) {
+                JOptionPane.showMessageDialog(this, "Las existencias no pueden ser negativas.");
                 return;
             }
 
             Controladora control = Controladora.getInstancia();
 
-            boolean agregado = control.agregarProducto(
-                codigo,
-                nombre,
-                precio,
-                existencias
-            );
+            boolean agregado = control.agregarProducto(codigo, nombre, precio, existencias);
 
             if (agregado) {
                 JOptionPane.showMessageDialog(this, "Producto agregado correctamente.");
