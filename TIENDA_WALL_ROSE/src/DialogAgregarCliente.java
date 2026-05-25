@@ -79,12 +79,22 @@ public class DialogAgregarCliente extends JDialog {
     }
 
     private void guardarCliente() {
-        String id = txtId.getText();
-        String nombre = txtNombre.getText();
-        String email = txtEmail.getText();
+        String id = txtId.getText().trim();
+        String nombre = txtNombre.getText().trim();
+        String email = txtEmail.getText().trim();
 
         if (id.isEmpty() || nombre.isEmpty() || email.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Complete todos los campos.");
+            return;
+        }
+
+        if (!email.contains("@") || !email.contains(".")) {
+            JOptionPane.showMessageDialog(this, "Ingrese un correo válido.");
+            return;
+        }
+
+        if (nombre.length() < 2) {
+            JOptionPane.showMessageDialog(this, "El nombre debe tener al menos 2 letras.");
             return;
         }
 
