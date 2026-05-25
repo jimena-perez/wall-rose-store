@@ -15,7 +15,7 @@ public class Controladora {
         ordenes = new ArrayList<>();
         contadorOrdenes = 1;
 
-        cargarDatosDefault();
+        cargarDatos();
     }
 
     public static Controladora getInstancia() {
@@ -23,6 +23,17 @@ public class Controladora {
             instancia = new Controladora();
         }
         return instancia;
+    }
+
+    private void cargarDatos() {
+        cargarClientesDesdeArchivo();
+        cargarProductosDesdeArchivo();
+
+        if (clientes.isEmpty() && productos.isEmpty()) {
+            cargarDatosDefault();
+        }
+
+        cargarOrdenesDesdeArchivo();
     }
 
     private void cargarDatosDefault() {
@@ -33,6 +44,63 @@ public class Controladora {
         productos.add(new Producto("P01", "arroz", 3000, 20));
         productos.add(new Producto("P02", "peluche", 20000, 15));
         productos.add(new Producto("P03", "taza", 2000, 10));
+    }
+
+    private void cargarClientesDesdeArchivo() {
+        ArrayList<String> lineas = LectorDatos.leerLineas("clientes.txt");
+
+        for (String linea : lineas) {
+            String[] partes = linea.split(";");
+
+            if (partes.length == 3) {
+                String id = partes[0];
+                String nombre = partes[1];
+                String email = partes[2];
+
+                clientes.add(new Cliente(id, nombre, email));
+            }
+        }
+    }
+
+    private void cargarProductosDesdeArchivo() {
+        ArrayList<String> lineas = LectorDatos.leerLineas("productos.txt");
+
+        for (String linea : lineas) {
+            String[] partes = linea.split(";");
+
+            if (partes.length == 4) {
+                String codigo = partes[0];
+                String nombre = partes[1];
+                double precio = Double.parseDouble(partes[2]);
+                int existencias = Integer.parseInt(partes[3]);
+
+                productos.add(new Producto(codigo, nombre, precio, existencias));
+            }
+        }
+    }
+
+    private void cargarOrdenesDesdeArchivo() {
+        ArrayList<String> lineas = LectorDatos.leerLineas("ordenes.txt");
+
+        for (String linea : lineas) {
+            String[] partes = linea.split(";");
+
+            if (partes.length >= 4) {
+                int idOrden = Integer.parseInt(partes[0]);
+                String idCliente = partes[1];
+
+                Cliente cliente = buscarCliente(idCliente);
+
+                if (cliente != null) {
+                    OrdenCompra orden = new OrdenCompra(idOrden, cliente);
+                    ordenes.add(orden);
+
+                    if (idOrden >= contadorOrdenes) {
+                        contadorOrdenes = idOrden + 1;
+                    }
+                }
+            }
+        }
     }
 
     public void guardarDatos() {
