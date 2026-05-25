@@ -68,6 +68,9 @@ public class VentanaPrincipal extends JFrame {
         JButton btnProductos = crearBotonMenu("Productos");
         panelLateral.add(btnProductos);
 
+        JButton btnAgregarProducto = crearBotonMenu("Agregar Producto");
+        panelLateral.add(btnAgregarProducto);
+
         JButton btnNuevaOrden = crearBotonMenu("Nueva Orden");
         panelLateral.add(btnNuevaOrden);
 
@@ -97,6 +100,12 @@ public class VentanaPrincipal extends JFrame {
             DialogAgregarCliente dialog = new DialogAgregarCliente();
             dialog.setVisible(true);
             mostrarClientes();
+        });
+
+        btnAgregarProducto.addActionListener(e -> {
+            DialogAgregarProducto dialog = new DialogAgregarProducto();
+            dialog.setVisible(true);
+            mostrarProductos();
         });
 
         btnGuardarDatos.addActionListener(e -> {
