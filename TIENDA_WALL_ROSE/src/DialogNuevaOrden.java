@@ -79,41 +79,86 @@ public class DialogNuevaOrden extends JDialog {
 
     private void crearOrden() {
         try {
-            String idCliente = txtIdCliente.getText();
-            String codigoProducto = txtCodigoProducto.getText();
-            int cantidad = Integer.parseInt(txtCantidad.getText());
+            String idCliente = txtIdCliente.getText().trim();
+            String codigoProducto = txtCodigoProducto.getText().trim();
+            String cantidadTexto = txtCantidad.getText().trim();
+
+            if (idCliente.isEmpty() || codigoProducto.isEmpty() || cantidadTexto.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Complete todos los campos.",
+                    "Campos incompletos",
+                    JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            int cantidad = Integer.parseInt(cantidadTexto);
+
+            if (cantidad <= 0) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "La cantidad debe ser mayor a 0.",
+                    "Cantidad inválida",
+                    JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
 
             Controladora control = Controladora.getInstancia();
 
-            OrdenCompra orden = control.crearOrden(idCliente);
-
-            if (orden != null) {
-                boolean agregado = control.agregarProductoAOrden(
-                    orden.getId(),
-                    codigoProducto,
-                    cantidad
-                );
-
-                if (agregado) {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Orden creada correctamente",
-                        "Éxito",
-                        JOptionPane.INFORMATION_MESSAGE
-                    );
-                    dispose();
-                } else {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "No se pudo agregar el producto. Revise código o existencias.",
-                        "Error",
-                        JOptionPane.ERROR_MESSAGE
-                    );
-                }
-            } else {
+            Cliente cliente = control.buscarCliente(idCliente);
+            if (cliente == null) {
                 JOptionPane.showMessageDialog(
                     this,
                     "Cliente no encontrado.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            Producto producto = control.buscarProducto(codigoProducto);
+            if (producto == null) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Producto no encontrado.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            if (producto.getExistencias() < cantidad) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No hay existencias suficientes.",
+                    "Stock insuficiente",
+                    JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            OrdenCompra orden = control.crearOrden(idCliente);
+
+            boolean agregado = control.agregarProductoAOrden(
+                orden.getId(),
+                codigoProducto,
+                cantidad
+            );
+
+            if (agregado) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Orden creada correctamente.",
+                    "Éxito",
+                    JOptionPane.INFORMATION_MESSAGE
+                );
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "No se pudo crear la orden.",
                     "Error",
                     JOptionPane.ERROR_MESSAGE
                 );
