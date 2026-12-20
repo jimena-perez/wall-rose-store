@@ -37,9 +37,9 @@ public class Controladora {
     }
 
     private void cargarDatosDefault() {
-        clientes.add(new Cliente("1", "jimena", "jime@gmail.com"));
-        clientes.add(new Cliente("2", "esmeralda", "esme@gmail.com"));
-        clientes.add(new Cliente("3", "tamara", "tama@gmail.com"));
+        clientes.add(new Cliente("1", "Laura Vega", "laura.vega@example.com"));
+        clientes.add(new Cliente("2", "Marco Solis", "marco.solis@example.com"));
+        clientes.add(new Cliente("3", "Daniela Rojas", "daniela.rojas@example.com"));
 
         productos.add(new Producto("P01", "arroz", 3000, 20));
         productos.add(new Producto("P02", "peluche", 20000, 15));
